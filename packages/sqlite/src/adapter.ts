@@ -55,7 +55,9 @@ export class SqliteAdapter implements ValvAdapter {
 
   async execute(sql: string, parameters: unknown[] = []): Promise<unknown[]> {
     // better-sqlite3 is synchronous; the async signature is the ValvAdapter
-    // contract, not a hint that this yields.
-    return this.client.prepare(sql).all(...parameters)
+    // contract, not a hint that this yields. It can't bind booleans, and SQLite
+    // stores them as 1/0 anyway.
+    const bound = parameters.map((p) => (typeof p === "boolean" ? Number(p) : p))
+    return this.client.prepare(sql).all(...bound)
   }
 }

@@ -141,6 +141,13 @@ describe("sqlite adapter execute", () => {
     ])
   })
 
+  it("binds booleans as 1/0, which better-sqlite3 accepts", async () => {
+    const client = fakeSqlite(() => [])
+    const adapter = new SqliteAdapter(client, { schema })
+    await adapter.execute('SELECT 1 WHERE "a" = ? AND "b" = ?', [true, false])
+    expect(client.calls[0]?.params).toEqual([1, 0])
+  })
+
   it("issues no session-pinning statements (SQLite has no session zone)", async () => {
     const client = fakeSqlite(() => [])
     const adapter = new SqliteAdapter(client, { schema })
